@@ -7,6 +7,7 @@ import { formatCurrency, formatDate } from "@/lib/utils";
 import { TrendingUp, TrendingDown, Wallet, Users, ArrowRight, Bell } from "lucide-react";
 import Link from "next/link";
 import toast from "react-hot-toast";
+import { startProgress, stopProgress } from "@/lib/progress";
 
 export default function DashboardPage() {
   const { user } = useAuth();
@@ -14,11 +15,12 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    startProgress();
     fetch("/api/dashboard")
       .then((r) => r.json())
       .then((d) => setData(d))
       .catch(() => toast.error("Failed to load dashboard"))
-      .finally(() => setLoading(false));
+      .finally(() => { setLoading(false); stopProgress(); });
   }, []);
 
   if (loading) {

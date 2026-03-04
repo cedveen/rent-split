@@ -6,6 +6,7 @@ import Input from "@/components/ui/Input";
 import { useForm } from "react-hook-form";
 import toast from "react-hot-toast";
 import { formatCurrency } from "@/lib/utils";
+import { startProgress, stopProgress } from "@/lib/progress";
 
 export default function AddExpenseModal({ isOpen, onClose, groupId, members, onSuccess }) {
   const [loading, setLoading] = useState(false);
@@ -60,6 +61,7 @@ export default function AddExpenseModal({ isOpen, onClose, groupId, members, onS
     }
 
     setLoading(true);
+    startProgress();
     try {
       const payload = {
         groupId,
@@ -88,6 +90,7 @@ export default function AddExpenseModal({ isOpen, onClose, groupId, members, onS
       onSuccess?.();
       onClose();
     } catch (err) {
+      stopProgress();
       toast.error(err.message);
     } finally {
       setLoading(false);

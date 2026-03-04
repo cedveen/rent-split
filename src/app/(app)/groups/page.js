@@ -7,17 +7,19 @@ import Badge from "@/components/ui/Badge";
 import { formatCurrency } from "@/lib/utils";
 import { Users, Plus, ArrowRight } from "lucide-react";
 import toast from "react-hot-toast";
+import { startProgress, stopProgress } from "@/lib/progress";
 
 export default function GroupsPage() {
   const [groups, setGroups] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    startProgress();
     fetch("/api/groups")
       .then((r) => r.json())
       .then((d) => setGroups(d.groups || []))
       .catch(() => toast.error("Failed to load groups"))
-      .finally(() => setLoading(false));
+      .finally(() => { setLoading(false); stopProgress(); });
   }, []);
 
   if (loading) {

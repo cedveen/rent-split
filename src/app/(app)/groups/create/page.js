@@ -8,6 +8,7 @@ import { useForm } from "react-hook-form";
 import toast from "react-hot-toast";
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
+import { startProgress, stopProgress } from "@/lib/progress";
 
 export default function CreateGroupPage() {
   const router = useRouter();
@@ -16,6 +17,7 @@ export default function CreateGroupPage() {
 
   const onSubmit = async (data) => {
     setLoading(true);
+    startProgress();
     try {
       const res = await fetch("/api/groups", {
         method: "POST",
@@ -27,6 +29,7 @@ export default function CreateGroupPage() {
       toast.success("Group created successfully!");
       router.push(`/groups/${result.group.id}`);
     } catch (err) {
+      stopProgress();
       toast.error(err.message);
     } finally {
       setLoading(false);

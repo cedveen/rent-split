@@ -6,6 +6,7 @@ import Input from "@/components/ui/Input";
 import { useForm } from "react-hook-form";
 import { useAuth } from "@/context/AuthContext";
 import toast from "react-hot-toast";
+import { startProgress, stopProgress } from "@/lib/progress";
 
 export default function SettlementModal({ isOpen, onClose, groupId, members, suggestedTo, suggestedAmount, onSuccess }) {
   const { user } = useAuth();
@@ -22,6 +23,7 @@ export default function SettlementModal({ isOpen, onClose, groupId, members, sug
 
   const onSubmit = async (data) => {
     setLoading(true);
+    startProgress();
     try {
       const res = await fetch("/api/settle", {
         method: "POST",
@@ -41,6 +43,7 @@ export default function SettlementModal({ isOpen, onClose, groupId, members, sug
       onSuccess?.();
       onClose();
     } catch (err) {
+      stopProgress();
       toast.error(err.message);
     } finally {
       setLoading(false);

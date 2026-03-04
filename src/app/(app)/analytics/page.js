@@ -8,6 +8,7 @@ import {
 } from "recharts";
 import toast from "react-hot-toast";
 import { BarChart3 } from "lucide-react";
+import { startProgress, stopProgress } from "@/lib/progress";
 
 const COLORS = ["#10b981", "#3b82f6", "#f59e0b", "#ef4444", "#8b5cf6", "#ec4899"];
 
@@ -21,18 +22,21 @@ export default function AnalyticsPage() {
   const [month, setMonth] = useState("");
 
   useEffect(() => {
+    startProgress();
     fetch("/api/groups")
       .then((r) => r.json())
       .then((d) => {
         setGroups(d.groups || []);
         if (d.groups?.length > 0) setSelectedGroup(d.groups[0].id);
       })
-      .catch(() => toast.error("Failed to load groups"));
+      .catch(() => toast.error("Failed to load groups"))
+      .finally(() => stopProgress());
   }, []);
 
   useEffect(() => {
     if (!selectedGroup) return;
     setLoading(true);
+    startProgress();
     const monthParam = month ? `&month=${month}` : "";
     Promise.all([
       fetch(`/api/expenses/${selectedGroup}?${monthParam}`).then((r) => r.json()),
@@ -45,7 +49,7 @@ export default function AnalyticsPage() {
         setBalances(bal);
       })
       .catch(() => toast.error("Failed to load analytics"))
-      .finally(() => setLoading(false));
+      .finally(() => { setLoading(false); stopProgress(); });
   }, [selectedGroup, month]);
 
   // Monthly expense trend

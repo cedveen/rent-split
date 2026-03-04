@@ -16,6 +16,7 @@ import Link from "next/link";
 import toast from "react-hot-toast";
 import Modal from "@/components/ui/Modal";
 import Input from "@/components/ui/Input";
+import { startProgress, stopProgress } from "@/lib/progress";
 
 export default function GroupDetailPage() {
   const { id } = useParams();
@@ -40,6 +41,7 @@ export default function GroupDetailPage() {
   const [inviteLink, setInviteLink] = useState("");
 
   const fetchData = useCallback(async () => {
+    startProgress();
     try {
       const [groupRes, expensesRes, settlementsRes, balancesRes] = await Promise.all([
         fetch(`/api/groups/${id}`),
@@ -63,6 +65,7 @@ export default function GroupDetailPage() {
       toast.error("Failed to load group data");
     } finally {
       setLoading(false);
+      stopProgress();
     }
   }, [id, router]);
 
@@ -70,16 +73,18 @@ export default function GroupDetailPage() {
 
   const handleDeleteExpense = async (expenseId) => {
     if (!confirm("Delete this expense?")) return;
+    startProgress();
     try {
       const res = await fetch(`/api/expenses/${id}?expenseId=${expenseId}`, { method: "DELETE" });
       if (!res.ok) throw new Error((await res.json()).error);
       toast.success("Expense deleted");
       fetchData();
-    } catch (err) { toast.error(err.message); }
+    } catch (err) { stopProgress(); toast.error(err.message); }
   };
 
   const handleRemoveMember = async (userId) => {
     if (!confirm("Remove this member?")) return;
+    startProgress();
     try {
       const res = await fetch(`/api/groups/${id}/members`, {
         method: "DELETE",
@@ -89,12 +94,13 @@ export default function GroupDetailPage() {
       if (!res.ok) throw new Error((await res.json()).error);
       toast.success("Member removed");
       fetchData();
-    } catch (err) { toast.error(err.message); }
+    } catch (err) { stopProgress(); toast.error(err.message); }
   };
 
   const handleAddMember = async () => {
     if (!addMemberEmail) return;
     setAddMemberLoading(true);
+    startProgress();
     try {
       const res = await fetch(`/api/groups/${id}/members`, {
         method: "POST",
@@ -106,11 +112,12 @@ export default function GroupDetailPage() {
       setAddMemberEmail("");
       setAddMemberModal(false);
       fetchData();
-    } catch (err) { toast.error(err.message); }
+    } catch (err) { stopProgress(); toast.error(err.message); }
     finally { setAddMemberLoading(false); }
   };
 
   const handleGenerateInvite = async () => {
+    startProgress();
     try {
       const res = await fetch(`/api/groups/${id}/invite`, { method: "POST" });
       const data = await res.json();
@@ -118,6 +125,7 @@ export default function GroupDetailPage() {
       setInviteLink(data.inviteUrl);
       setInviteModal(true);
     } catch (err) { toast.error(err.message); }
+    finally { stopProgress(); }
   };
 
   if (loading) {
